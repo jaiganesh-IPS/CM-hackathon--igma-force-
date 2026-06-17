@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>🔥 FireSentry Dashboard</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#0a0e1a;--bg2:#0f1525;--bg3:#141b2d;--card:#161e30;
+  --border:#1e2a42;--border2:#263349;
+  --text:#e8edf8;--text2:#8892a4;--text3:#505c70;
+  --orange:#ff6b35;--orange2:#ff8c5a;--orangeD:#cc4f1f;
+  --blue:#3b8bd4;--blueD:#185fa5;
+  --green:#39d353;--greenD:#1a7a28;
+  --red:#e24b4a;--redD:#9b1c1c;
+  --amber:#f59e0b;
+  --purple:#7c3aed;
+}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;min-height:100vh;overflow-x:hidden}
+
+/* ── HEADER ── */
+.header{
+  background:linear-gradient(135deg,#0f1525 0%,#141b2d 100%);
+  border-bottom:1px solid var(--border2);
+  padding:0 24px;
+  height:64px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:100;
+  backdrop-filter:blur(12px);
+}
+.logo{display:flex;align-items:center;gap:12px}
+.logo-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--orange),var(--orangeD));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo-text{font-size:18px;font-weight:700;letter-spacing:0.5px}
+.logo-sub{font-size:11px;color:var(--text2);font-weight:400}
+.header-right{display:flex;align-items:center;gap:12px}
+.conn-pill{display:flex;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:12px;font-weight:600;border:1px solid var(--border2);background:var(--bg3);cursor:pointer;transition:all .2s}
+.conn-pill.ok{border-color:var(--greenD);background:#0d2218;color:var(--green)}
+.conn-pill.err{border-color:var(--redD);background:#1a0d0d;color:var(--red)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor}
+.dot.pulse{animation:dotpulse 1.2s ease-in-out infinite}
+@keyframes dotpulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.7)}}
+.time-badge{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--text2);background:var(--bg3);padding:5px 12px;border-radius:8px;border:1px solid var(--border)}
+
+/* ── CONNECT BAR ── */
+.connect-bar{background:var(--bg2);border-bottom:1px solid var(--border);padding:10px 24px;display:flex;align-items:center;gap:10px}
+.connect-bar input{flex:1;max-width:320px;background:var(--bg3);border:1px solid var(--border2);border-radius:8px;color:var(--text);padding:8px 14px;font-size:13px;font-family:'JetBrains Mono',monospace;outline:none;transition:border-color .2s}
+.connect-bar input:focus{border-color:var(--orange)}
+.connect-bar input::placeholder{color:var(--text3)}
+.btn{padding:8px 18px;border-radius:8px;border:none;cursor:pointer;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;transition:all .2s}
+.btn-orange{background:var(--orange);color:#fff}.btn-orange:hover{background:var(--orange2)}
+.btn-gray{background:var(--bg3);color:var(--text2);border:1px solid var(--border2)}.btn-gray:hover{border-color:var(--orange);color:var(--text)}
+.btn-sm{padding:5px 12px;font-size:12px}
+.connect-hint{font-size:11px;color:var(--text3);margin-left:4px}
+
+/* ── LAYOUT ── */
+.main{display:grid;grid-template-columns:1fr 340px;gap:16px;padding:16px 24px;max-width:1400px;margin:0 auto}
+
+/* ── CARDS ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.card-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.card-title{font-size:11px;font-weight:600;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.card-badge{font-size:10px;padding:3px 8px;border-radius:6px;font-weight:500}
+
+/* ── STATUS BANNER ── */
+.status-banner{
+  padding:16px 20px;border-radius:12px;margin-bottom:16px;
+  display:flex;align-items:center;gap:14px;
+  border:1px solid;transition:all .4s;
+}
+.status-banner .s-icon{font-size:28px;min-width:36px}
+.status-banner .s-title{font-size:18px;font-weight:700}
+.status-banner .s-sub{font-size:12px;margin-top:2px;opacity:.7}
+.status-ok{background:#0a1f14;border-color:#1a5c30;color:var(--green)}
+.status-fire{background:#1a0808;border-color:var(--redD);color:var(--red);animation:firepulse .7s infinite alternate}
+.status-suppress{background:#0d1520;border-color:var(--blueD);color:var(--blue)}
+.status-obstacle{background:#1a140a;border-color:#7a5010;color:var(--amber)}
+@keyframes firepulse{from{box-shadow:0 0 0 0 rgba(226,75,74,.3)}to{box-shadow:0 0 20px 4px rgba(226,75,74,.15)}}
+
+/* ── STAT BOXES ── */
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:14px 12px;text-align:center;transition:border-color .2s}
+.stat:hover{border-color:var(--border2)}
+.stat-ico{font-size:20px;margin-bottom:4px}
+.stat-val{font-size:22px;font-weight:700;font-family:'JetBrains Mono',monospace;line-height:1}
+.stat-lbl{font-size:10px;color:var(--text2);margin-top:4px;text-transform:uppercase;letter-spacing:.06em}
+.stat-unit{font-size:10px;color:var(--text3)}
+.c-orange{color:var(--orange)}
+.c-blue{color:var(--blue)}
+.c-green{color:var(--green)}
+.c-red{color:var(--red)}
+
+/* ── HEATMAP ── */
+.heatmap-wrap{position:relative}
+#heatmap-canvas{width:100%;border-radius:8px;display:block;cursor:crosshair}
+.heatmap-overlay{position:absolute;top:8px;right:8px;background:rgba(10,14,26,.8);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-size:11px;color:var(--text2)}
+.legend-bar-wrap{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:11px;color:var(--text2)}
+.legend-bar{flex:1;height:8px;border-radius:4px;background:linear-gradient(90deg,#042c53,#185fa5,#378add,#ba7517,#e24b4a,#ff0000)}
+
+/* ── LOG ── */
+.log-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:8px;height:140px;overflow-y:auto;font-family:'JetBrains Mono',monospace;font-size:11px}
+.log-entry{padding:5px 10px;border-bottom:1px solid var(--border);display:flex;gap:8px;align-items:baseline}
+.log-time{color:var(--text3);min-width:60px}
+.log-msg{flex:1}
+.log-fire{color:var(--red)}
+.log-suppress{color:var(--blue)}
+.log-obstacle{color:var(--amber)}
+.log-ok{color:var(--text2)}
+
+/* ── RIGHT PANEL ── */
+.right-panel{display:flex;flex-direction:column;gap:14px}
+
+/* ── PUMP STATUS ── */
+.pump-card{border-radius:12px;padding:16px;text-align:center;border:1px solid;transition:all .4s}
+.pump-on{background:#05192d;border-color:var(--blueD);color:var(--blue)}
+.pump-off{background:var(--bg3);border-color:var(--border);color:var(--text3)}
+.pump-icon{font-size:32px;margin-bottom:6px}
+.pump-label{font-size:15px;font-weight:700}
+.pump-sub{font-size:11px;opacity:.6;margin-top:2px}
+
+/* ── MINI GRID ── */
+#mini-canvas{width:100%;border-radius:6px;display:block}
+
+/* ── FIRE HISTORY ── */
+.fire-list{max-height:120px;overflow-y:auto}
+.fire-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--border);font-size:12px}
+.fire-item:last-child{border:none}
+.fire-tag{background:var(--redD);color:#fff;padding:2px 7px;border-radius:5px;font-size:10px;font-weight:600}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:var(--bg2)}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--orange)}
+
+/* ── ROBOT ICON ANIMATION ── */
+@keyframes robopatrol{0%,100%{transform:translateX(0)}50%{transform:translateX(3px)}}
+.robo-moving{animation:robopatrol .8s ease-in-out infinite}
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="logo">
+    <div class="logo-icon">🔥</div>
+    <div>
+      <div class="logo-text">FireSentry</div>
+      <div class="logo-sub">Autonomous Fire Detection &amp; Suppression Robot</div>
+    </div>
+  </div>
+  <div class="header-right">
+    <div class="time-badge" id="clock">00:00:00</div>
+    <div class="conn-pill err" id="conn-pill"><div class="dot pulse"></div><span id="conn-text">Disconnected</span></div>
+  </div>
+</div>
+
+<!-- CONNECT BAR -->
+<div class="connect-bar">
+  <input type="text" id="esp-ip" placeholder="ESP32 IP — e.g.  192.168.1.105" maxlength="15"/>
+  <button class="btn btn-orange" onclick="connectWS()">Connect</button>
+  <button class="btn btn-gray" onclick="disconnectWS()">Disconnect</button>
+  <button class="btn btn-gray btn-sm" onclick="clearHeatmap()">Clear Map</button>
+  <button class="btn btn-gray btn-sm" onclick="exportLog()">Export Log</button>
+  <span class="connect-hint">Enter IP shown on robot OLED screen</span>
+</div>
+
+<!-- MAIN GRID -->
+<div class="main">
+<div>
+
+  <!-- STATUS BANNER -->
+  <div class="status-banner status-ok" id="status-banner">
+    <div class="s-icon" id="s-icon">🤖</div>
+    <div>
+      <div class="s-title" id="s-title">Waiting for connection...</div>
+      <div class="s-sub"  id="s-sub">Connect to your ESP32 to start monitoring</div>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-grid">
+    <div class="stat">
+      <div class="stat-ico">🌡️</div>
+      <div class="stat-val c-orange" id="v-temp">--</div>
+      <div class="stat-unit">°C</div>
+      <div class="stat-lbl">Temperature</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico">📡</div>
+      <div class="stat-val c-blue" id="v-dist">--</div>
+      <div class="stat-unit">cm</div>
+      <div class="stat-lbl">Distance</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico">🔥</div>
+      <div class="stat-val c-red" id="v-fires">0</div>
+      <div class="stat-unit">total</div>
+      <div class="stat-lbl">Fire Events</div>
+    </div>
+    <div class="stat">
+      <div class="stat-ico">📍</div>
+      <div class="stat-val c-green" style="font-size:16px" id="v-pos">--</div>
+      <div class="stat-unit">grid</div>
+      <div class="stat-lbl">Position</div>
+    </div>
+  </div>
+
+  <!-- HEATMAP -->
+  <div class="card" style="margin-bottom:14px">
+    <div class="card-header">
+      <div class="card-title">Live Thermal Heatmap</div>
+      <div style="display:flex;gap:6px">
+        <span class="card-badge" style="background:#0a1f14;color:var(--green)" id="badge-state">IDLE</span>
+        <span class="card-badge" style="background:var(--bg3);color:var(--text2)" id="badge-uptime">Uptime 0s</span>
+      </div>
+    </div>
+    <div class="heatmap-wrap">
+      <canvas id="heatmap-canvas" width="640" height="280"></canvas>
+      <div class="heatmap-overlay" id="hover-info">Hover for temp</div>
+    </div>
+    <div class="legend-bar-wrap">
+      <span>0°C Cool</span><div class="legend-bar"></div><span>100°C 🔥 Hot</span>
+    </div>
+  </div>
+
+  <!-- LOG -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Event Log</div>
+      <button class="btn btn-gray btn-sm" onclick="clearLog()">Clear</button>
+    </div>
+    <div class="log-wrap" id="log-box">
+      <div class="log-entry"><span class="log-time">--:--:--</span><span class="log-msg log-ok">Waiting for connection...</span></div>
+    </div>
+  </div>
+
+</div>
+
+<!-- RIGHT PANEL -->
+<div class="right-panel">
+
+  <!-- PUMP STATUS -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:12px">Water Pump Status</div>
+    <div class="pump-card pump-off" id="pump-card">
+      <div class="pump-icon">💧</div>
+      <div class="pump-label" id="pump-label">Pump OFF</div>
+      <div class="pump-sub" id="pump-sub">Standby mode</div>
+    </div>
+  </div>
+
+  <!-- MINI POSITION GRID -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Robot Position</div>
+      <span class="card-badge" style="background:var(--bg3);color:var(--text2)">10×10 Grid</span>
+    </div>
+    <canvas id="mini-canvas" width="300" height="300"></canvas>
+  </div>
+
+  <!-- FIRE HISTORY -->
+  <div class="card">
+    <div class="card-header">
+      <div class="card-title">Fire History</div>
+      <span class="card-badge c-red" id="fire-count-badge" style="background:#1a0808;border:1px solid var(--redD)">0 events</span>
+    </div>
+    <div class="fire-list" id="fire-list">
+      <div style="color:var(--text3);font-size:12px;padding:8px 0">No fire events yet</div>
+    </div>
+  </div>
+
+  <!-- SYSTEM INFO -->
+  <div class="card">
+    <div class="card-title" style="margin-bottom:10px">System Info</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;color:var(--text2)">
+      <div>🧠 ESP32 DevKit</div>
+      <div>📺 OLED 0.96"</div>
+      <div>🔥 Flame Sensor</div>
+      <div>🌡️ LM35 Temp</div>
+      <div>📡 HC-SR04</div>
+      <div>⚙️ L298N Driver</div>
+      <div>🛞 2× BO Motor</div>
+      <div>🔄 3-Wheel Chassis</div>
+      <div>💧 Mini Pump</div>
+      <div>🔋 Li-Po 7.4V</div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const GRID=10;
+let ws=null;
+let heatGrid=Array.from({length:GRID},()=>new Array(GRID).fill(0));
+let robotX=0,robotY=0;
+let fireCount=0;
+let uptimeStart=null;
+let fireHistory=[];
+let logEntries=[];
+let totalPackets=0;
+
+// Clock
+setInterval(()=>{
+  const n=new Date();
+  document.getElementById('clock').textContent=n.toLocaleTimeString();
+  if(uptimeStart){
+    const s=Math.floor((Date.now()-uptimeStart)/1000);
+    document.getElementById('badge-uptime').textContent=`Uptime ${s}s`;
+  }
+},1000);
+
+// Heatmap hover
+const hc=document.getElementById('heatmap-canvas');
+hc.addEventListener('mousemove',e=>{
+  const r=hc.getBoundingClientRect();
+  const px=(e.clientX-r.left)*(hc.width/r.width);
+  const py=(e.clientY-r.top)*(hc.height/r.height);
+  const cw=hc.width/GRID,ch=hc.height/GRID;
+  const gx=Math.floor(px/cw),gy=Math.floor(py/ch);
+  if(gx>=0&&gx<GRID&&gy>=0&&gy<GRID){
+    document.getElementById('hover-info').textContent=
+      `X:${gx} Y:${gy} → ${heatGrid[gy][gx].toFixed(1)}°C`;
+  }
+});
+
+// WebSocket
+function connectWS(){
+  const ip=document.getElementById('esp-ip').value.trim();
+  if(!ip){alert('Enter ESP32 IP address!');return}
+  if(ws)ws.close();
+  ws=new WebSocket(`ws://${ip}:81`);
+  ws.onopen=()=>{
+    setConn(true);
+    uptimeStart=Date.now();
+    addLog('Connected to FireSentry @ '+ip,'ok');
+  };
+  ws.onmessage=e=>{
+    try{const d=JSON.parse(e.data);handleData(d);}catch(err){}
+  };
+  ws.onerror=()=>{setConn(false);addLog('Connection error!','fire')};
+  ws.onclose=()=>{setConn(false);addLog('Disconnected','ok')};
+}
+function disconnectWS(){if(ws){ws.close();ws=null;}}
+function setConn(ok){
+  const p=document.getElementById('conn-pill');
+  const t=document.getElementById('conn-text');
+  p.className='conn-pill '+(ok?'ok':'err');
+  t.textContent=ok?'Connected':'Disconnected';
+  p.querySelector('.dot').className='dot'+(ok?' pulse':'');
+}
+
+// Data handler
+function handleData(d){
+  totalPackets++;
+  robotX=Math.min(d.x||0,GRID-1);
+  robotY=Math.min(d.y||0,GRID-1);
+  const temp=parseFloat(d.temp||0);
+  const dist=parseInt(d.dist||0);
+  const state=d.state||'IDLE';
+  const fires=parseInt(d.fires||0);
+
+  heatGrid[robotY][robotX]=Math.max(heatGrid[robotY][robotX],temp);
+
+  // Update stats
+  document.getElementById('v-temp').textContent=temp.toFixed(1);
+  document.getElementById('v-dist').textContent=dist;
+  document.getElementById('v-fires').textContent=fires;
+  document.getElementById('v-pos').textContent=`X:${robotX} Y:${robotY}`;
+
+  // Fire count
+  if(fires>fireCount){
+    fireCount=fires;
+    addFireHistory(robotX,robotY,temp);
+    document.getElementById('fire-count-badge').textContent=fires+' event'+(fires!==1?'s':'');
+  }
+
+  // State badge
+  const badge=document.getElementById('badge-state');
+  badge.textContent=state;
+  badge.style.background=stateColor(state).bg;
+  badge.style.color=stateColor(state).fg;
+
+  // Status banner
+  updateBanner(state,temp,dist);
+
+  // Pump
+  const pumping=(state==='SUPPRESSING');
+  const pc=document.getElementById('pump-card');
+  pc.className='pump-card '+(pumping?'pump-on':'pump-off');
+  document.getElementById('pump-label').textContent=pumping?'Pump ON — Spraying!':'Pump OFF';
+  document.getElementById('pump-sub').textContent=pumping?'Extinguishing fire...':'Standby mode';
+
+  // Log
+  if(state==='FIRE'||state==='SUPPRESSING'){
+    addLog(`${state} at X:${robotX} Y:${robotY} Temp:${temp.toFixed(1)}°C`,'fire');
+  } else if(state==='OBSTACLE'){
+    addLog(`Obstacle at dist:${dist}cm — avoiding`,'obstacle');
+  }
+
+  drawHeatmap();
+  drawMini();
+}
+
+function stateColor(s){
+  const map={PATROLLING:{bg:'#0a1f14',fg:'#39d353'},FIRE:{bg:'#1a0808',fg:'#e24b4a'},
+    SUPPRESSING:{bg:'#05192d',fg:'#3b8bd4'},OBSTACLE:{bg:'#1a140a',fg:'#f59e0b'},
+    IDLE:{bg:'#141b2d',fg:'#8892a4'}};
+  return map[s]||map['IDLE'];
+}
+
+function updateBanner(state,temp,dist){
+  const b=document.getElementById('status-banner');
+  const icon=document.getElementById('s-icon');
+  const title=document.getElementById('s-title');
+  const sub=document.getElementById('s-sub');
+  const configs={
+    PATROLLING:{cls:'status-ok',ic:'🤖',t:'Patrolling — All Clear',s:`Temp: ${temp.toFixed(1)}°C  •  Dist: ${dist}cm  •  Pos: X:${robotX} Y:${robotY}`},
+    FIRE:{cls:'status-fire',ic:'🔥',t:'FIRE DETECTED — Suppressing!',s:`Temperature: ${temp.toFixed(1)}°C at position X:${robotX} Y:${robotY}`},
+    SUPPRESSING:{cls:'status-suppress',ic:'💧',t:'Suppressing Fire — Pump Active',s:`Spraying water at X:${robotX} Y:${robotY}`},
+    OBSTACLE:{cls:'status-obstacle',ic:'⚠️',t:'Obstacle Detected — Rerouting',s:`Distance: ${dist}cm — executing avoidance maneuver`},
+    IDLE:{cls:'status-ok',ic:'🤖',t:'Robot Idle',s:'Waiting for patrol command'},
+  };
+  const c=configs[state]||configs['IDLE'];
+  b.className='status-banner '+c.cls;
+  icon.textContent=c.ic;
+  title.textContent=c.t;
+  sub.textContent=c.s;
+  icon.className='s-icon'+(state==='PATROLLING'?' robo-moving':'');
+}
+
+// Log
+function addLog(msg,type){
+  const box=document.getElementById('log-box');
+  const t=new Date().toLocaleTimeString();
+  const div=document.createElement('div');
+  div.className='log-entry';
+  div.innerHTML=`<span class="log-time">${t}</span><span class="log-msg log-${type}">${msg}</span>`;
+  box.prepend(div);
+  if(box.children.length>80)box.removeChild(box.lastChild);
+}
+function clearLog(){document.getElementById('log-box').innerHTML='<div class="log-entry"><span class="log-time">--</span><span class="log-msg log-ok">Log cleared</span></div>'}
+
+// Fire history
+function addFireHistory(x,y,temp){
+  const t=new Date().toLocaleTimeString();
+  fireHistory.unshift({t,x,y,temp});
+  if(fireHistory.length>10)fireHistory.pop();
+  const fl=document.getElementById('fire-list');
+  fl.innerHTML=fireHistory.map(f=>`
+    <div class="fire-item">
+      <div><span class="fire-tag">FIRE</span> <span style="color:var(--text2)">${f.t}</span></div>
+      <div style="color:var(--text3);font-size:11px">X:${f.x} Y:${f.y} • ${f.temp.toFixed(1)}°C</div>
+    </div>`).join('');
+}
+
+// Heatmap
+function tempColor(t){
+  const stops=[[0,[4,44,83]],[25,[24,95,165]],[45,[55,138,221]],[60,[186,117,23]],[75,[226,75,74]],[100,[255,0,0]]];
+  t=Math.max(0,Math.min(100,t));
+  for(let i=1;i<stops.length;i++){
+    if(t<=stops[i][0]){
+      const lo=stops[i-1],hi=stops[i];
+      const r=(t-lo[0])/(hi[0]-lo[0]);
+      const mix=(a,b)=>Math.round(a+r*(b-a));
+      return `rgb(${mix(lo[1][0],hi[1][0])},${mix(lo[1][1],hi[1][1])},${mix(lo[1][2],hi[1][2])})`;
+    }
+  }
+  return 'rgb(255,0,0)';
+}
+
+function drawHeatmap(){
+  const c=document.getElementById('heatmap-canvas');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height,cw=W/GRID,ch=H/GRID;
+  ctx.clearRect(0,0,W,H);
+  for(let r=0;r<GRID;r++){
+    for(let col=0;col<GRID;col++){
+      const t=heatGrid[r][col];
+      ctx.fillStyle=tempColor(t);
+      ctx.fillRect(col*cw,r*ch,cw-1,ch-1);
+      // cell label
+      ctx.fillStyle='rgba(255,255,255,0.55)';
+      ctx.font='10px JetBrains Mono,monospace';
+      ctx.fillText(t.toFixed(0)+'°',col*cw+4,r*ch+14);
+    }
+  }
+  // Robot marker
+  const rx=robotX*cw+cw/2,ry=robotY*ch+ch/2;
+  ctx.beginPath();ctx.arc(rx,ry,14,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,107,53,.18)';ctx.fill();
+  ctx.beginPath();ctx.arc(rx,ry,10,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,.9)';ctx.fill();
+  ctx.strokeStyle='#ff6b35';ctx.lineWidth=2.5;ctx.stroke();
+  ctx.fillStyle='#ff6b35';ctx.font='bold 10px Inter,sans-serif';
+  ctx.textAlign='center';ctx.fillText('R',rx,ry+4);ctx.textAlign='left';
+  // Grid lines
+  ctx.strokeStyle='rgba(255,255,255,.06)';ctx.lineWidth=.5;
+  for(let i=0;i<=GRID;i++){
+    ctx.beginPath();ctx.moveTo(i*cw,0);ctx.lineTo(i*cw,H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,i*ch);ctx.lineTo(W,i*ch);ctx.stroke();
+  }
+}
+
+function drawMini(){
+  const c=document.getElementById('mini-canvas');
+  const ctx=c.getContext('2d');
+  const W=c.width,H=c.height,cw=W/GRID,ch=H/GRID;
+  ctx.fillStyle='#0a0e1a';ctx.fillRect(0,0,W,H);
+  for(let r=0;r<GRID;r++){
+    for(let col=0;col<GRID;col++){
+      const hot=heatGrid[r][col]>55;
+      ctx.fillStyle=hot?'rgba(226,75,74,.4)':'#141b2d';
+      ctx.fillRect(col*cw+1,r*ch+1,cw-2,ch-2);
+    }
+  }
+  // Grid
+  ctx.strokeStyle='rgba(255,255,255,.05)';ctx.lineWidth=.5;
+  for(let i=0;i<=GRID;i++){
+    ctx.beginPath();ctx.moveTo(i*cw,0);ctx.lineTo(i*cw,H);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(0,i*ch);ctx.lineTo(W,i*ch);ctx.stroke();
+  }
+  // Robot
+  const rx=robotX*cw+cw/2,ry=robotY*ch+ch/2;
+  ctx.beginPath();ctx.arc(rx,ry,10,0,Math.PI*2);
+  ctx.fillStyle='#ff6b35';ctx.fill();
+  ctx.fillStyle='white';ctx.font='bold 9px Inter';
+  ctx.textAlign='center';ctx.fillText('R',rx,ry+3);ctx.textAlign='left';
+}
+
+function clearHeatmap(){
+  heatGrid=Array.from({length:GRID},()=>new Array(GRID).fill(0));
+  drawHeatmap();drawMini();
+  addLog('Heatmap cleared','ok');
+}
+
+function exportLog(){
+  const box=document.getElementById('log-box');
+  const lines=[...box.querySelectorAll('.log-entry')].map(e=>e.textContent.trim()).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/plain;charset=utf-8,'+encodeURIComponent(lines);
+  a.download='FireSentry_Log.txt';a.click();
+}
+
+// Initial draw
+drawHeatmap();drawMini();
+</script>
+</body>
+</html>
